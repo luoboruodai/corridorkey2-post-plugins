@@ -1,0 +1,89 @@
+name: windows-ae
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'native/ae/**'
+      - 'native/common/**'
+      - 'worker/**'
+      - 'installers/windows/**'
+      - '.github/workflows/windows-ae.yml'
+      - '.github/scripts/**'
+      - '.github/vendor/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore AE SDK headers (encrypted vendor blob)
+        shell: bash
+        env:
+          AE_SDK_HEADERS_KEY: ${{ secrets.AE_SDK_HEADERS_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p .local/ae-sdk
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -pass pass:"$AE_SDK_HEADERS_KEY" \
+            -in .github/vendor/ae-sdk-headers.tar.gz.enc | tar -xzf - -C .local/ae-sdk
+          test -f .local/ae-sdk/Headers/AE_Effect.h
+
+      - name: Install libcurl (vcpkg, static)
+        shell: bash
+        run: |
+          "$VCPKG_ROOT/vcpkg" install curl:x64-windows-static
+
+      - name: Build .aex and the transport smoke test (MSVC)
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          set AE_SDK_HEADERS=%CD%\.local\ae-sdk\Headers
+          set CURL_ROOT=%VCPKG_ROOT%\installed\x64-windows-static
+          native\ae\win\build-windows.bat
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /O2 /MD /EHsc /I"%CURL_ROOT%\include" /DCURL_STATICLIB /D_CRT_SECURE_NO_WARNINGS /Fo"dist\ae-win\" native\common\win_smoke.cpp native\common\Keyer.cpp /link /OUT:"dist\ae-win\win_smoke.exe" /LIBPATH:"%CURL_ROOT%\lib" libcurl.lib zlibstatic.lib ws2_32.lib wldap32.lib crypt32.lib advapi32.lib normaliz.lib
+          if errorlevel 1 exit /b 1
+
+      - name: Verify .aex exports and embedded PiPL
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "dist/ae-win/CorridorKey 2.aex"
+          "/c/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/"*/bin/Hostx64/x64/dumpbin.exe /exports "dist/ae-win/CorridorKey 2.aex" | grep -E 'EffectMain|PluginDataEntryFunction2'
+          python - <<'PY'
+          from pathlib import Path
+          aex = Path('dist/ae-win/CorridorKey 2.aex').read_bytes()
+          pipl = Path('native/ae/win/CorridorKey2.pipl').read_bytes()
+          assert pipl in aex, 'PiPL resource bytes not found in .aex'
+          print(f'PiPL resource embedded: {len(pipl)} bytes, .aex {len(aex)} bytes')
+          PY
+
+      - name: Run the transport smoke test on Windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          python .github/scripts/mock_worker.py &
+          MOCK_PID=$!
+          trap 'kill $MOCK_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:9765/health >/dev/null && break
+            sleep 0.5
+          done
+          ./dist/ae-win/win_smoke.exe
+
+      - name: Python syntax checks
+        shell: bash
+        run: |
+          python -m py_compile worker/corridorkey_worker.py installers/windows/install_ae.py native/ae/win/make_pipl.py
+
+      - name: Upload the Windows .aex artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CorridorKey2-aex-windows-x64
+          path: |
+            dist/ae-win/CorridorKey 2.aex
+            native/ae/win/README.md
+          retention-days: 30
