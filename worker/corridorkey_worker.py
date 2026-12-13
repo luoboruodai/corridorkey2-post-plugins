@@ -55,7 +55,16 @@ class UpstreamKeyer:
         os.environ['HF_HUB_OFFLINE'] = '1'
         os.environ['TRANSFORMERS_OFFLINE'] = '1'
         os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'
-        self.precision = apply_cvt(cvt_root, precision)
+        if sys.platform == 'darwin':
+            self.precision = apply_cvt(cvt_root, precision)
+            self.device = 'mps'
+        elif sys.platform == 'win32':
+            if precision != 'auto':
+                raise ValueError('Windows uses the official CorridorKey CUDA backend; leave --precision auto')
+            self.precision = 'auto'
+            self.device = 'cuda'
+        else:
+            raise RuntimeError('Supported platforms: Apple Silicon macOS, or Windows with an NVIDIA RTX GPU')
         sys.path.insert(0, str(upstream))
         import cv2
         import numpy as np
@@ -64,7 +73,7 @@ class UpstreamKeyer:
         paths.validate()
         if not cv2.haveImageWriter('.exr'):
             raise RuntimeError('CVT Python with float OpenEXR support is required')
-        self.model = runtime.load_model(paths, device='mps')
+        self.model = runtime.load_model(paths, device=self.device)
         self.cv2, self.np, self.runtime = cv2, np, runtime
 
     def __call__(self, width, height, despill, data):
@@ -157,7 +166,7 @@ def main():
         server.server_bind()
         server.key_frame = UpstreamKeyer(args.upstream, args.cvt_root, args.precision)
         server.server_activate()
-        print(f'CorridorKey worker ready on 127.0.0.1:{args.port} (MPS, {server.key_frame.precision}); Ctrl+C to stop.', flush=True)
+        print(f'CorridorKey worker ready on 127.0.0.1:{args.port} ({server.key_frame.device}, {server.key_frame.precision}); Ctrl+C to stop.', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

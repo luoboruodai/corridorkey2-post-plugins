@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="CorridorKey 2 后期插件集合">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1218"/>
+      <stop offset="1" stop-color="#131c24"/>
+    </linearGradient>
+    <linearGradient id="matte" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/>
+      <stop offset="1" stop-color="#35b8e0"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#3ddc97" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" rx="24" fill="url(#bg)"/>
+  <rect x="0" y="0" width="14" height="400" fill="url(#matte)"/>
+  <g opacity="0.9">
+    <rect x="820" y="86" width="300" height="150" rx="12" fill="#1d2a35" stroke="#33475a"/>
+    <text x="845" y="124" font-family="Menlo, Consolas, monospace" font-size="20" fill="#8fb3c9">INPUT · green screen</text>
+    <rect x="845" y="142" width="250" height="14" rx="7" fill="#2b4a3c"/>
+    <rect x="845" y="166" width="250" height="14" rx="7" fill="#2b4a3c"/>
+    <rect x="845" y="190" width="250" height="14" rx="7" fill="#2b4a3c"/>
+    <path d="M845 230 L1120 230" stroke="#3ddc97" stroke-width="3" stroke-dasharray="8 8"/>
+    <rect x="820" y="252" width="300" height="70" rx="12" fill="url(#fade)"/>
+    <text x="845" y="296" font-family="Menlo, Consolas, monospace" font-size="20" fill="#3ddc97">OUTPUT · alpha matte</text>
+  </g>
+  <text x="72" y="122" font-family="-apple-system, 'PingFang SC', 'Segoe UI', sans-serif" font-size="30" fill="#7fd6c0" letter-spacing="3">CORRIDORKEY 2</text>
+  <text x="70" y="186" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="58" font-weight="700" fill="#f2f7fa">后期插件集合</text>
+  <text x="72" y="232" font-family="-apple-system, 'PingFang SC', 'Segoe UI', sans-serif" font-size="24" fill="#9fb4c2">Native green-screen keying · local Apple / NVIDIA GPU · no cloud</text>
+  <g font-family="-apple-system, 'PingFang SC', 'Segoe UI', sans-serif" font-size="21">
+    <rect x="72" y="276" width="250" height="52" rx="26" fill="#16261f" stroke="#2f6b4f"/>
+    <text x="94" y="309" fill="#5ee6a8">AE · macOS 已实测</text>
+    <rect x="338" y="276" width="270" height="52" rx="26" fill="#16261f" stroke="#2f6b4f"/>
+    <text x="360" y="309" fill="#5ee6a8">Nuke 17.1 · 已实测</text>
+    <rect x="624" y="276" width="282" height="52" rx="26" fill="#26241a" stroke="#7a6a2f"/>
+    <text x="646" y="309" fill="#e6c85e">AE · Windows 源码预览</text>
+  </g>
+  <text x="72" y="368" font-family="Menlo, Consolas, monospace" font-size="17" fill="#5c7180">UNOFFICIAL · Corridor Key Licence 2.0 (CC BY-NC-SA 4.0 + terms) · weights via official sources</text>
+</svg>

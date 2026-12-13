@@ -1,4 +1,6 @@
+#ifdef __APPLE__
 #include <CoreServices/CoreServices.h>
+#endif
 #include "AE_Effect.h"
 #include "AE_EffectVers.h"
 #include "EffectIdentity.h"
@@ -242,7 +244,11 @@ PF_Err smart_render(PF_InData* in, PF_SmartRenderExtra& extra) {
 }
 } // namespace
 
+#if defined(_WIN32)
+#define CK_EXPORT extern "C" __declspec(dllexport)
+#else
 #define CK_EXPORT extern "C" __attribute__((visibility("default")))
+#endif
 
 // The CS6 SDK predates this discovery entry. Its ABI only uses an opaque handle,
 // C strings and 32-bit integers; EffectMain and all render types use AE SDK headers.

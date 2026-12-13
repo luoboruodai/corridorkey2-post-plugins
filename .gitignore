@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 .env
 *.log
+native/ae/win/CorridorKey2.pipl
+native/ae/win/*.res
+installers/windows/payload/

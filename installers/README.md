@@ -54,10 +54,9 @@ is signed or notarized: macOS may require right-click -> Open on the
 
 ## Windows status
 
-There is **no Windows installer**, and one cannot be produced on this Mac:
-the AE/Nuke binaries must be rebuilt with MSVC against the Windows AE SDK /
-Nuke NDK, and the inference backend is CVT's Apple MPS adapter, which only
-runs on macOS (a Windows port needs a different backend such as CUDA or
-DirectML plus a new worker). Do not describe the macOS zips as cross-platform.
-Windows users should use the official CorridorKey product
-(https://corridorkey.com) until a real Windows port exists.
+A **Windows AE source preview** now lives in `installers/windows/` (installer)
+and `native/ae/win/` (MSVC build). The AE C++ is platform-neutral and the
+shared worker selects CUDA on Windows, but the `.aex` has **not been compiled
+or loaded on Windows**, and CUDA inference is untested — the development
+machine is a Mac. See `installers/windows/README.md` before distributing.
+There is still no Windows Nuke port.
