@@ -43,7 +43,9 @@
 
 ### Windows · After Effects (source preview, unverified)
 
-> ⚠️ The development machine is a Mac. The `.aex` has **not been compiled or loaded in Windows AE**, and CUDA inference has not been run. Build and validate on Windows before distributing to end users.
+[![windows-ae CI](https://github.com/luoboruodai/corridorkey2-post-plugins/actions/workflows/windows-ae.yml/badge.svg)](https://github.com/luoboruodai/corridorkey2-post-plugins/actions/workflows/windows-ae.yml)
+
+> ⚠️ The development machine is a Mac. The `.aex` has **not been loaded in Windows AE**, and CUDA inference has not been run. The `windows-ae` GitHub Actions workflow compiles the `.aex` with MSVC on windows-2022, checks its exports and embedded PiPL, and runs the libcurl transport smoke test on Windows (see the `CorridorKey2-aex-windows-x64` artifact). Validate the host load and GPU inference on a real Windows workstation before distributing to end users.
 
 The architecture follows [US3B3/CorridorKey-2.0-Premiere-Plugin](https://github.com/US3B3/CorridorKey-2.0-Premiere-Plugin) (same Corridor Key Licence 2.0): pinned official CorridorKey 2.0, CUDA PyTorch, official weights and a loopback-only helper. Instead of a Premiere UXP panel, this package installs our **native SmartFX effect** and reuses the **same float32 HTTP worker protocol** as the verified Mac plug-ins (port 9765), with the backend switched from Apple MPS to CUDA.
 

@@ -34,14 +34,14 @@ jobs:
       - name: Install libcurl (vcpkg, static)
         shell: bash
         run: |
-          "$VCPKG_ROOT/vcpkg" install curl:x64-windows-static
+          "${VCPKG_INSTALLATION_ROOT:-/c/vcpkg}/vcpkg" install curl:x64-windows-static
 
       - name: Build .aex and the transport smoke test (MSVC)
         shell: cmd
         run: |
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
           set AE_SDK_HEADERS=%CD%\.local\ae-sdk\Headers
-          set CURL_ROOT=%VCPKG_ROOT%\installed\x64-windows-static
+          set CURL_ROOT=%VCPKG_INSTALLATION_ROOT%\installed\x64-windows-static
           native\ae\win\build-windows.bat
           if errorlevel 1 exit /b 1
           cl /nologo /std:c++17 /O2 /MD /EHsc /I"%CURL_ROOT%\include" /DCURL_STATICLIB /D_CRT_SECURE_NO_WARNINGS /Fo"dist\ae-win\" native\common\win_smoke.cpp native\common\Keyer.cpp /link /OUT:"dist\ae-win\win_smoke.exe" /LIBPATH:"%CURL_ROOT%\lib" libcurl.lib zlibstatic.lib ws2_32.lib wldap32.lib crypt32.lib advapi32.lib normaliz.lib

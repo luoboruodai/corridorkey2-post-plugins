@@ -43,7 +43,9 @@
 
 ### Windows · After Effects（源码预览，未实测）
 
-> ⚠️ 开发机是 Mac，`.aex` **尚未在 Windows 编译或加载验证**，CUDA 推理也未实测。请在 Windows 上构建验证后再分发给最终用户。
+[![windows-ae CI](https://github.com/luoboruodai/corridorkey2-post-plugins/actions/workflows/windows-ae.yml/badge.svg)](https://github.com/luoboruodai/corridorkey2-post-plugins/actions/workflows/windows-ae.yml)
+
+> ⚠️ 开发机是 Mac，`.aex` **尚未在 Windows AE 中加载验证**，CUDA 推理也未实测。GitHub Actions 的 `windows-ae` workflow 会在 windows-2022 上用 MSVC 编译 `.aex`、检查导出符号与内嵌 PiPL，并在 Windows 上运行 libcurl 传输冒烟测试（产物见 Actions 的 `CorridorKey2-aex-windows-x64` artifact）。请在真实 Windows 工作站上完成宿主与 GPU 验证后再分发给最终用户。
 
 架构借鉴 [US3B3/CorridorKey-2.0-Premiere-Plugin](https://github.com/US3B3/CorridorKey-2.0-Premiere-Plugin)（同一 Corridor Key Licence 2.0）：固定版本的官方 CorridorKey 2.0 + CUDA PyTorch + 官方权重 + 本机回环 worker；与之不同的是，本包安装的是我们的**原生 SmartFX 效果**，并复用与 Mac 版相同的 float32 HTTP worker 协议（端口 9765，后端由 Apple MPS 换成 CUDA）。
 
